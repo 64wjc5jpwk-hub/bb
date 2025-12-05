@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>爸爸生日快乐！</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #000; color: white; font-family: sans-serif; }
+        /* 用于显示祝福语的叠加层 */
+        .overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            text-align: center;
+        }
+        h1 { font-size: 4em; }
+        p { margin-top: 20px; font-size: 1.5em; }
+        /* 用于 3D 渲染的画布 */
+        #container { width: 100vw; height: 100vh; }
+    </style>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469440/hands.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3/camera_utils.js"></script>
+</head>
+<body>
+
+    <div id="container"></div>
+
+    <div class="overlay">
+        <h1>爸爸生日快乐！🎂</h1>
+        <p id="instruction">请允许摄像头和麦克风权限，然后尝试转动手势...</p>
+    </div>
+
+    <script>
+        // ----------------------------------------------------
+        // ** 原项目代码替换区 **
+        // ----------------------------------------------------
+
+        // 1. 设置 Three.js 场景、相机、渲染器
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('container').appendChild(renderer.domElement);
+        camera.position.z = 5;
+
+        // 2. **在这里加载 3D 蛋糕模型或粒子系统 **
+        // 您需要将原项目中的蛋糕 Three.js 模型加载代码放在这里
+        let cakeMesh = null; // 占位符：用于存储 3D 蛋糕对象
+
+        // 示例：添加一个占位的简单几何体代替复杂的蛋糕
+        const geometry = new THREE.BoxGeometry(1, 1, 1);
+        const material = new THREE.MeshBasicMaterial({ color: 0xaa0000 });
+        cakeMesh = new THREE.Mesh(geometry, material);
+        scene.add(cakeMesh);
+
+
+        // 3. MediaPipe Hands 初始化 (用于手势识别)
+        const hands = new Hands({locateFile: (file) => {
+            return `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469440/${file}`;
+        }});
+        hands.setOptions({
+            maxNumHands: 1,
+            modelComplexity: 1,
+            minDetectionConfidence: 0.5,
+            minTrackingConfidence: 0.5
+        });
+
+        // 监听手势识别结果
+        hands.onResults(onResults);
+
+        // 启动摄像头
+        const videoElement = document.createElement('video');
+        document.body.appendChild(videoElement);
+        const cameraInstance = new Camera(videoElement, {
+            onFrame: async () => {
+                await hands.send({image: videoElement});
+            },
+            width: 1280,
+            height: 720
+        });
+        cameraInstance.start();
+
+        let isExplosionTriggered = false;
+
+        function onResults(results) {
+            // ----------------------------------------------------------------------------------
+            // ** 核心修改位置：手势逻辑 **
+            // ----------------------------------------------------------------------------------
+            
+            if (results.multiHandLandmarks && !isExplosionTriggered) {
+                // 假设您在这里编写了判断“转动手势”的代码
+                
+                // 示例：判断是否存在一只手被检测到 (这是一个极简的触发条件)
+                if (results.multiHandLandmarks.length > 0) {
+                    document.getElementById('instruction').innerText = "手势已检测！蛋糕爆炸中...";
+                    
+                    // 调用我们定制的爆炸函数
+                    handleCakeExplosion(); 
+                    isExplosionTriggered = true;
+                }
+            }
+            
+            // 渲染 Three.js 场景 (这里是渲染手势检测的辅助信息)
+            // 您需要将手势识别结果用于控制相机或 3D 物体的代码放在这里
+        }
+
+        // ----------------------------------------------------------------------------------
+        // ** 核心功能实现区：爆炸成烟花 **
+        // ----------------------------------------------------------------------------------
+        function handleCakeExplosion() {
+            console.log("触发爆炸！开始移除蛋糕并生成烟花...");
+            
+            // 1. 移除或隐藏蛋糕
+            if (cakeMesh) {
+                scene.remove(cakeMesh); // 将占位立方体移除
+                // 在您的完整代码中，您需要移除复杂的 3D 蛋糕模型/粒子
+            }
+
+            // 2. **生成烟花粒子系统 (需要您自行添加复杂的 Three.js 代码)**
+            // 
+            // - 在这里创建 THREE.BufferGeometry 和 THREE.PointsMaterial。
+            // - 初始化几百个粒子（烟花）。
+            // - 给每个粒子设置初始位置（蛋糕中心）和随机的初始速度。
+            // - 将粒子系统添加到 scene.add(fireworks)。
+            //
+            
+            // 3. 播放庆祝动画或音乐
+            
+            // 4. 更新页面文字
+            document.getElementById('instruction').innerText = "爸爸，生日快乐！愿您永远开心！🎉🎊";
+        }
+        
+        // 动画循环
+        function animate() {
+            requestAnimationFrame(animate);
+            // 这里是更新 3D 场景的代码，例如：
+            if (cakeMesh) {
+                 cakeMesh.rotation.x += 0.01;
+                 cakeMesh.rotation.y += 0.01;
+            }
+            // ** 如果您实现了烟花效果，也要在这里更新每个烟花粒子的位置和透明度 **
+            renderer.render(scene, camera);
+        }
+        animate();
+        
+    </script>
+
+</body>
+</html>
